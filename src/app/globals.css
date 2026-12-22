@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  /* The palette is the whole palette: no default Tailwind colours. */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-ink: #0a0d14;
+  --color-blue: #4f9cf9;
+  --color-card: #f3cf96;
+  --color-tape: #c98f3f;
+  --color-grey: #4a5568;
+  --color-link: #1557b0;
+
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-white);
+    color: var(--color-ink);
+    font-size: 1.0625rem; /* 17 px */
+    line-height: 1.55;
+  }
+
+  a {
+    color: var(--color-link);
+    text-decoration-line: underline;
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.18em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 0.16em;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-link);
+    outline-offset: 3px;
+  }
+}
+
+/* Headings use Archivo's width axis: wide and heavy. */
+@utility display {
+  font-stretch: 118%;
+  font-weight: 720;
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
