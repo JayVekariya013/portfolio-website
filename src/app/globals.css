@@ -1,5 +1,27 @@
 @import "tailwindcss";
 
+/* While Archivo loads, Arial stands in for it. These numbers make Arial take up
+   the same space, so the text doesn't move when the real font arrives. Headings
+   need their own set, because they are much wider. */
+@font-face {
+  font-family: "Archivo Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  size-adjust: 98.7%;
+  ascent-override: 88.96%;
+  descent-override: 21.28%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Archivo Wide Fallback";
+  font-weight: 700;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 117.9%;
+  ascent-override: 74.5%;
+  descent-override: 17.8%;
+  line-gap-override: 0%;
+}
+
 @theme {
   /* The palette is the whole palette: no default Tailwind colours. */
   --color-*: initial;
@@ -11,13 +33,27 @@
   --color-grey: #4a5568;
   --color-link: #1557b0;
 
-  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-sans: var(--font-archivo), "Archivo Fallback", system-ui, sans-serif;
+  --font-wide: var(--font-archivo), "Archivo Wide Fallback", system-ui, sans-serif;
+
+  --text-h1: clamp(2rem, min(0.9rem + 3.45vw, 8.5vh), 4.5rem);
+  --text-h2: clamp(1.75rem, 1.3rem + 1.65vw, 2.875rem);
+  --text-h3: clamp(1.5rem, 1.3rem + 0.9vw, 2.125rem);
+}
+
+/* A laptop with a short screen. The opening gives up some space there, so that
+   the heading of the demo still shows on the first screen. */
+@custom-variant short {
+  @media (width >= 64rem) and (height < 46rem) {
+    @slot;
+  }
 }
 
 @layer base {
   html {
-    font-size: 100%;
     -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: 1rem;
   }
 
   body {
@@ -42,13 +78,72 @@
     outline: 3px solid var(--color-link);
     outline-offset: 3px;
   }
+
+  .on-ink :focus-visible {
+    outline-color: var(--color-blue);
+  }
+
+  /* Hide what cannot work when scripts are off. */
+  @media (scripting: none) {
+    .needs-js {
+      display: none;
+    }
+  }
 }
 
 /* Headings use Archivo's width axis: wide and heavy. */
 @utility display {
+  font-family: var(--font-wide);
   font-stretch: 118%;
   font-weight: 720;
   line-height: 1.06;
   letter-spacing: -0.015em;
   text-wrap: balance;
+}
+
+/* The page width that every section shares. */
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 88rem;
+  padding-inline: 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2rem;
+  }
+
+  @media (width >= 64rem) {
+    padding-inline: 3rem;
+  }
+}
+
+/* Keeps every line under 70 characters. */
+@utility measure {
+  max-width: 28em;
+  text-wrap: pretty;
+}
+
+/* The resume is the page people print or save as a PDF. It fits on one sheet. */
+@page {
+  size: A4;
+  margin: 11mm 14mm;
+}
+
+@media print {
+  html {
+    font-size: 11px; /* Every size on the page follows this one. */
+  }
+
+  body {
+    line-height: 1.4;
+  }
+
+  .resume {
+    max-width: none;
+    padding: 0;
+  }
+
+  .resume .measure {
+    max-width: none;
+  }
 }
