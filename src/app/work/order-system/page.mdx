@@ -1,0 +1,92 @@
+import { CaseStudy, Figure, KeyFacts, Part } from "@/components/case-study";
+import { OrderFlow } from "@/components/order-flow";
+import { SampleMapping } from "@/components/sample-mapping";
+
+export const metadata = {
+  title: "An order system designed so no order is lost",
+  description:
+    "How I designed and built an order system that stores every order before it creates it: the decision, what it cost and what was hard.",
+  alternates: { canonical: "/work/order-system" },
+};
+
+<CaseStudy>
+
+Case study, client work
+
+# An order system designed so no order is lost
+
+<KeyFacts
+  fields={[
+    {
+      label: "My part",
+      value: "Architecture, database schema, API, backend and a basic React frontend",
+    },
+    { label: "Built with", value: "Express.js, PostgreSQL, RabbitMQ, JWT login, React" },
+    { label: "Status", value: "The first phase is done" },
+  ]}
+/>
+
+<Part title="The problem">
+
+An e-commerce client needed one place to receive, manage and track orders. The orders come from several channels, and each new one arrives as a webhook: a short message that one system sends another when something happens.
+
+A sender doesn’t wait long for an answer. Shopify, for example, gives up after 5 seconds. If the receiving system is slow or down at that moment, the order can be missed. For the person who paid, that means a parcel that never comes.
+
+So there were two rules. No order may be missed. And a burst of orders must not block or break the system.
+
+</Part>
+
+<Figure caption="The sender’s part ends once the order is stored and queued. Everything after that can take its time.">
+  <OrderFlow />
+</Figure>
+
+<Part title="The decision: save first, create later">
+
+I had two ways to do it.
+
+**Create the order while the sender waits.** This is simpler. There is less code, and the order shows up straight away. But in a burst every sender has to wait, and one slow step can make a sender give up.
+
+**Save the order first and create it afterwards.** The system stores the raw order exactly as it arrived, puts it on a RabbitMQ queue and answers. A worker creates the real order a moment later.
+
+I chose the second way. Storing one message is quick, and little can go wrong. Creating an order takes many steps, and any of them can fail. Once the raw order is stored, a failure can delay it but can’t erase it. The [demo on my home page](/#demo) shows the difference.
+
+When creating an order fails, the system tries three more times by itself. After that it marks the order as failed, and a person can retry it from the dashboard. The same webhook can also arrive twice, so the system checks for duplicate orders.
+
+### What it cost
+
+- An order shows up a moment after it arrives, not at the same instant.
+- The queue is one more thing to run and watch.
+- The stored messages hold customer data, so they need a rule for when to delete them.
+
+</Part>
+
+<Part title="What was hard: every channel has its own words">
+
+The queue wasn’t the hard part. The channels were. Each one has its own names for the same fields and its own list of statuses. I had to map them all to one kind of order, so the rest of the system only has to know one.
+
+<SampleMapping />
+
+An order also needs data from other systems. Product details and stock levels come from the warehouse system. Shipping details and status updates come from courier partners. Scheduled jobs copy two numbers from the warehouse into each order: the IMEI, which identifies the phone, and the ICCID, which identifies the SIM.
+
+</Part>
+
+<Part title="The result">
+
+The first phase is done: one place to receive, manage and track orders.
+
+I also designed audit logs, activity tracking and live dashboard notifications with Socket.io. My part there was the design.
+
+I say “designed so no order is lost” and not “no order was ever lost”. I haven’t measured that, so I don’t claim it.
+
+</Part>
+
+<Part title="What I would change at ten times the load">
+
+1. **Add workers.** Receiving and creating are already separate, so more workers can share the queue. Two of them must never handle the same order at once, or one update could overwrite the other.
+2. **Give each channel its own queue.** Then a burst or a bug in one channel can’t hold up the others.
+3. **Look at PostgreSQL next.** I would write orders in batches and split the stored messages by date, which also makes old ones easy to delete.
+4. **Watch the age of the oldest order in the queue.** A long queue is fine while it moves. An old order means something is stuck.
+
+</Part>
+
+</CaseStudy>
