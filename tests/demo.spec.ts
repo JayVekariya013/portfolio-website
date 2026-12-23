@@ -105,10 +105,9 @@ test("turning the phone in the middle of a run draws the parcels again", async (
   await page.clock.runFor(wholeRun);
   await expect(line).toHaveText(calm);
 
-  const canvas = (await direct.locator("canvas").boundingBox())!;
   const left = await pixels(direct);
   const right = await pixels(queued);
-  expect(left.width).toBe(Math.round(canvas.width));
+  expect(left.sharp).toBe(true);
   expect(left.painted).toBe(right.painted);
   expect(left.painted % 200).toBe(0);
 });
@@ -170,8 +169,8 @@ test("without JavaScript, the demo shows how it ends and hides its buttons", asy
   await context.close();
 });
 
-/** How much of a scene the parcels cover, and how much of it is white. */
-function pixels(scene: Locator): Promise<{ width: number; painted: number; white: number }> {
+/** How much of a scene the parcels cover, how much of that is white, and if it is as sharp as the screen. */
+function pixels(scene: Locator): Promise<{ painted: number; white: number; sharp: boolean }> {
   return scene.locator("canvas").evaluate((element) => {
     const canvas = element as HTMLCanvasElement;
     const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
@@ -182,7 +181,8 @@ function pixels(scene: Locator): Promise<{ width: number; painted: number; white
       painted++;
       if (data[i] + data[i + 1] + data[i + 2] === 3 * 255) white++;
     }
-    return { width: canvas.width, painted, white };
+    const sharp = canvas.width === Math.round(canvas.clientWidth * devicePixelRatio);
+    return { painted, white, sharp };
   });
 }
 
