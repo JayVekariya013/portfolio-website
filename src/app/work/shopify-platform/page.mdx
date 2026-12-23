@@ -72,6 +72,12 @@ The platform had to offer the same functions as Shopify’s own dashboard. It ha
 
 I started with research: Shopify’s documentation and its GraphQL API. The platform works with products and orders through that API. When something changes in the store, Shopify sends a webhook. The platform reacts to it and passes the event through a RabbitMQ queue.
 
+Webhooks alone are not enough, so scheduled jobs do the rest:
+
+- They fetch orders that were missed.
+- They check whether bulk changes in Shopify have finished.
+- They create and update orders in the background.
+
 I also worked with the client directly. I ran the demos and handled their feedback and issues.
 
 </Part>
@@ -86,11 +92,11 @@ Later I designed and built [an order system](/work/order-system) for the same cl
 
 <Part title="What I would change at ten times the load">
 
-Shopify itself would be the first limit. It gives a program a budget for its calls: 100 points a second on a standard plan, and a bigger request costs more points. All sellers share one store, so they share that budget too. One seller who uploads a long product list could slow down everyone else.
+Shopify itself would be the first limit. It gives a program a budget for its calls: 100 points a second on a standard plan, and a bigger request costs more points. All sellers share one store, so they share that budget too. A few busy sellers could slow down everyone else.
 
 I would put the calls to Shopify in a queue that takes turns between sellers and lets new orders go first.
 
-I would also consider Shopify’s bulk operations for long lists. Shopify then collects the data on its side and hands it over as one file.
+The platform already used Shopify’s bulk operations for large changes. I would consider them for reading long lists too. Shopify then collects the data on its side and hands it over as one file.
 
 </Part>
 

@@ -211,11 +211,11 @@ function WorkingWithAI() {
       <div className="mt-6 grid gap-x-12 gap-y-4 sm:mt-8 lg:grid-cols-2">
         <p className="measure">
           I direct the tools and I check what comes back: the code, the documents and the written
-          answers. The result is mine, whoever typed it. This site was made that way too: Claude
-          wrote the code from my brief, and I approved each part before it went live.
+          answers. The result is mine, whoever typed it.
         </p>
         <p className="measure">
-          Checking matters. In its first week, my AI pipeline uploaded the same video twice. Now it{" "}
+          Checking matters. In its first week, my AI pipeline uploaded the same video twice. I fixed
+          it, and it has never happened since: the pipeline now{" "}
           <Link href="/work/ai-pipeline">looks on the channel before it tries again</Link>.
         </p>
       </div>
