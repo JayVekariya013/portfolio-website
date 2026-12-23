@@ -1,3 +1,5 @@
+import { caseStudies } from "./case-studies";
+
 /** Facts about the site's owner that more than one page needs. */
 export const site = {
   name: "Jay Vekariya",
@@ -26,4 +28,4 @@ function findBaseUrl(): string {
 export const baseUrl = findBaseUrl();
 
 /** Every page people can open, in the order the sitemap lists them. */
-export const pages = ["/", "/work/order-system", "/resume"] as const;
+export const pages = ["/", ...caseStudies.map(({ href }) => href), "/resume"];

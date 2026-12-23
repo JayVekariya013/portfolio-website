@@ -1,0 +1,103 @@
+import { CaseStudy, Figure, KeyFacts, Part } from "@/components/case-study";
+import { OrderSplit } from "@/components/order-split";
+
+export const metadata = {
+  title: "A Shopify platform I built on my own",
+  description:
+    "How I built a platform for many sellers on one Shopify store: why every order is split by seller, what that cost and what was hard.",
+  alternates: { canonical: "/work/shopify-platform" },
+};
+
+<CaseStudy path="/work/shopify-platform">
+
+Case study, client work
+
+# A Shopify platform I built on my own
+
+<KeyFacts
+  fields={[
+    {
+      label: "My part",
+      value:
+        "Research, architecture, backend, React frontend, Docker setup, unit tests and client demos",
+    },
+    { label: "Team", value: "I was the only developer" },
+    {
+      label: "Built with",
+      value:
+        "Node.js, Express.js, TypeScript, PostgreSQL, React, Shopify GraphQL API, RabbitMQ, Docker",
+    },
+    {
+      label: "Status",
+      value: "Finished and tested. The client dropped the idea, so it never went live",
+    },
+  ]}
+/>
+
+<Part title="The problem">
+
+A normal Shopify store has one seller. My client wanted to open their store to others. Sellers should be able to register, sell their own products there and see their own orders.
+
+The customer doesn’t notice any of that. They fill one cart and pay once. But behind that one order there can be several sellers, and each of them needs only their own part.
+
+</Part>
+
+<Figure caption="Sample data, made up for this page. The customer places one order, and each seller gets only their own part.">
+  <OrderSplit />
+</Figure>
+
+<Part title="The decision: split the order before a seller sees it">
+
+I had two ways to show an order to its sellers.
+
+**Send every seller the whole order.** The page then hides the products of the others. This is less work. But hidden data still reaches the seller’s browser, and anyone can look it up there.
+
+**Split the order first.** The backend cuts it into one part per seller, and each seller gets only their part.
+
+I chose to split it. A seller can’t see what never reaches them.
+
+Splitting also changes the money. The client can add a margin on top of a seller’s price, so the amounts in the order are not the seller’s amounts. The platform works them out again for each seller before it sends their part.
+
+### What it cost
+
+- One order becomes several parts, and they all have to stay linked to it.
+- Every amount exists twice: what the customer paid and what the seller gets. The two have to add up.
+- There is more to test: one seller or several, with a margin or without.
+
+</Part>
+
+<Part title="What was hard: doing what Shopify’s dashboard does">
+
+The platform had to offer the same functions as Shopify’s own dashboard. It had to handle orders the same way, without losing any. And it had to do that for every seller, with their own dashboard and their own view of the orders.
+
+I started with research: Shopify’s documentation and its GraphQL API. The platform works with products and orders through that API. When something changes in the store, Shopify sends a webhook. The platform reacts to it and passes the event through a RabbitMQ queue.
+
+Webhooks alone are not enough, so scheduled jobs do the rest:
+
+- They fetch orders that were missed.
+- They check whether bulk changes in Shopify have finished.
+- They create and update orders in the background.
+
+I also worked with the client directly. I ran the demos and handled their feedback and issues.
+
+</Part>
+
+<Part title="The result">
+
+I finished the platform, and it was tested. Then the client dropped the idea, so it never went live. It never had real sellers, so I can’t say how it would have held up with them.
+
+Later I designed and built [an order system](/work/order-system) for the same client.
+
+</Part>
+
+<Part title="What I would change at ten times the load">
+
+Shopify itself would be the first limit. It gives a program a budget for its calls: 100 points a second on a standard plan, and a bigger request costs more points. All sellers share one store, so they share that budget too. A few busy sellers could slow down everyone else.
+
+I would put the calls to Shopify in a queue that takes turns between sellers and lets new orders go first.
+
+The platform already used Shopify’s bulk operations for large changes. I would consider them for reading long lists too. Shopify then collects the data on its side and hands it over as one file.
+
+</Part>
+
+</CaseStudy>

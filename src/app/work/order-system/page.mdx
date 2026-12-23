@@ -1,6 +1,6 @@
 import { CaseStudy, Figure, KeyFacts, Part } from "@/components/case-study";
 import { OrderFlow } from "@/components/order-flow";
-import { SampleMapping } from "@/components/sample-mapping";
+import { Table } from "@/components/table";
 
 export const metadata = {
   title: "An order system designed so no order is lost",
@@ -9,7 +9,7 @@ export const metadata = {
   alternates: { canonical: "/work/order-system" },
 };
 
-<CaseStudy>
+<CaseStudy path="/work/order-system">
 
 Case study, client work
 
@@ -69,7 +69,16 @@ I chose the second way. Storing one message is quick, and little can go wrong. C
 
 The queue wasn’t the hard part. The channels were. Each one has its own names for the same fields and its own list of statuses, and all of them have to end up as one kind of order. So the system lets its users set the field mapping for each channel themselves.
 
-<SampleMapping />
+<Table
+  caption="Sample data, made up for this page: one meaning, two ways to say it."
+  head={["In one system", "Channel A says", "Channel B says"]}
+  rows={[
+    ["Order number", "order_no", "reference"],
+    ["Customer", "buyer_name", "ship_to"],
+    ["Ready to pack", "PAID", "3"],
+    ["On its way", "DISPATCHED", "5"],
+  ]}
+/>
 
 An order also needs data from other systems. Product details and stock levels come from the warehouse system. Shipping details and status updates come from courier partners. Scheduled jobs copy two numbers from the warehouse into each order: the IMEI, which identifies the phone, and the ICCID, which identifies the SIM.
 

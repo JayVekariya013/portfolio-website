@@ -1,9 +1,25 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
+import { caseStudies, type CaseStudyPath } from "@/lib/case-studies";
 import { Label, type Field } from "./label";
 
 /** The frame around a case study. The words live in the MDX file. */
-export function CaseStudy({ children }: { children: ReactNode }) {
-  return <article className="wrap pt-6 sm:pt-10">{children}</article>;
+export function CaseStudy({ path, children }: { path: CaseStudyPath; children: ReactNode }) {
+  const here = caseStudies.findIndex(({ href }) => href === path);
+  const next = caseStudies[(here + 1) % caseStudies.length];
+  return (
+    <>
+      <article className="wrap pt-6 sm:pt-10">{children}</article>
+      <nav aria-label="Next case study" className="wrap mt-12 sm:mt-16">
+        <div className="grid items-baseline gap-x-12 gap-y-2 border-t-2 border-ink pt-8 lg:grid-cols-2">
+          <p className="display text-h3">Next case study</p>
+          <Link href={next.href} className="measure inline-flex min-h-11 items-center font-semibold">
+            {next.title}
+          </Link>
+        </div>
+      </nav>
+    </>
+  );
 }
 
 export function KeyFacts({ fields }: { fields: Field[] }) {

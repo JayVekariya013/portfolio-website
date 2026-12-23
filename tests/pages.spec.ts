@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { caseStudies } from "../src/lib/case-studies";
 import { pages } from "../src/lib/site";
 
 for (const path of pages) {
@@ -109,6 +110,15 @@ test("every link inside the site leads somewhere", async ({ page, request }) => 
       await page.goto(href);
       await expect(page.locator(hash), href).toHaveCount(1);
     }
+  }
+});
+
+test("the case studies lead from one to the next", async ({ page }) => {
+  await page.goto(caseStudies[0].href);
+  for (const next of [...caseStudies.slice(1), caseStudies[0]]) {
+    await page.getByRole("navigation", { name: "Next case study" }).getByRole("link").click();
+    await expect(page.getByRole("heading", { level: 1, name: next.title })).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe(next.href);
   }
 });
 
