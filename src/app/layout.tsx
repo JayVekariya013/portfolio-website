@@ -22,7 +22,12 @@ export const metadata: Metadata = {
     default: `${site.name}, ${site.role}`,
     template: `%s | ${site.name}`,
   },
-  openGraph: { siteName: site.name, type: "website", locale: "en_IN" },
+  openGraph: {
+    siteName: site.name,
+    type: "website",
+    locale: "en_IN",
+    url: "./", // The address of each page. WhatsApp needs it for a preview.
+  },
   twitter: { card: "summary_large_image" },
 };
 

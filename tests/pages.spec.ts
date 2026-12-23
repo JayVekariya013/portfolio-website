@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { caseStudies } from "../src/lib/case-studies";
-import { pages } from "../src/lib/site";
+import { pages, site } from "../src/lib/site";
 
 for (const path of pages) {
   test.describe(path, () => {
@@ -81,6 +81,8 @@ test("every page has its own title, description and preview image", async ({ pag
   for (const path of pages) {
     await page.goto(path);
     const image = await content(page, "og:image");
+    const address = await page.locator("link[rel=canonical]").getAttribute("href");
+    expect(await content(page, "og:url")).toBe(address);
     seen.title.add(await page.title());
     seen.description.add(await content(page, "description"));
     seen.image.add(image);
@@ -94,15 +96,10 @@ test("every page has its own title, description and preview image", async ({ pag
   for (const values of Object.values(seen)) expect(values.size).toBe(pages.length);
 });
 
-test("every link inside the site leads somewhere", async ({ page, request }) => {
-  const links = new Set<string>();
-  for (const path of pages) {
-    await page.goto(path);
-    const found = await page.locator("a[href]").evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href));
-    for (const href of found) if (new URL(href).origin === new URL(page.url()).origin) links.add(href);
-  }
+test("every link inside the site leads somewhere", async ({ page, request, baseURL }) => {
+  const links = (await allLinks(page)).filter((href) => new URL(href).origin === baseURL);
 
-  expect(links.size).toBeGreaterThan(pages.length);
+  expect(links.length).toBeGreaterThan(pages.length);
   for (const href of links) {
     const { hash } = new URL(href);
     expect((await request.get(href)).status(), href).toBe(200);
@@ -110,6 +107,20 @@ test("every link inside the site leads somewhere", async ({ page, request }) => 
       await page.goto(href);
       await expect(page.locator(hash), href).toHaveCount(1);
     }
+  }
+});
+
+test("every link to another site opens", async ({ page, request }, { project }) => {
+  test.skip(!process.env.CI || project.name !== "laptop", "Needs the internet, so it runs once, on GitHub.");
+  const links = (await allLinks(page)).filter(
+    // LinkedIn turns scripts away, so only a person can check that link.
+    (href) => href.startsWith("https://") && !href.startsWith(site.linkedin),
+  );
+
+  expect(links.length).toBeGreaterThan(0);
+  for (const href of links) {
+    const opens = async () => expect((await request.get(href)).status(), href).toBe(200);
+    await expect(opens).toPass({ intervals: [2_000, 5_000], timeout: 20_000 });
   }
 });
 
@@ -146,6 +157,17 @@ test("the demo's heading shows on the first screen of a small laptop", async ({ 
   await page.goto("/");
   await expect(page.locator("#demo")).toBeInViewport({ ratio: 1 });
 });
+
+/** Every address the site links to, once. */
+async function allLinks(page: Page): Promise<string[]> {
+  const links = new Set<string>();
+  for (const path of pages) {
+    await page.goto(path);
+    const found = await page.locator("a[href]").evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href));
+    for (const href of found) links.add(href);
+  }
+  return [...links];
+}
 
 /** All the words on a page, without the order demo. */
 async function words(page: Page): Promise<string> {
