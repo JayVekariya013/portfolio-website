@@ -5,6 +5,7 @@ const port = 3100;
 /** The tests run against a real production build, on a laptop and a phone. */
 export default defineConfig({
   testDir: "tests",
+  testMatch: "*.spec.ts",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [["list"], ["github"]] : "list",
