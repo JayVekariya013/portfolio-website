@@ -36,7 +36,7 @@
   --font-sans: var(--font-archivo), "Archivo Fallback", system-ui, sans-serif;
   --font-wide: var(--font-archivo), "Archivo Wide Fallback", system-ui, sans-serif;
 
-  --text-h1: clamp(2rem, min(0.9rem + 3.45vw, 8.5vh), 4.5rem);
+  --text-h1: clamp(1.95rem, min(0.9rem + 3.45vw, 8.5vh), 4.5rem);
   --text-h2: clamp(1.75rem, 1.3rem + 1.65vw, 2.875rem);
   --text-h3: clamp(1.5rem, 1.3rem + 0.9vw, 2.125rem);
 }

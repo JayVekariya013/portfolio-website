@@ -1,0 +1,128 @@
+import { CaseStudy, Figure, KeyFacts, Part } from "@/components/case-study";
+import { PipelineFlow } from "@/components/pipeline-flow";
+import { Table } from "@/components/table";
+
+export const metadata = {
+  title: "An AI pipeline that researches, writes, checks and publishes video",
+  description:
+    "How a Node.js program makes videos with AI and checks its own work, and how I stopped it from uploading one twice.",
+  alternates: { canonical: "/work/ai-pipeline" },
+};
+
+<CaseStudy path="/work/ai-pipeline">
+
+Case study, side project
+
+# An AI pipeline that researches, writes, checks and publishes video
+
+<KeyFacts
+  fields={[
+    {
+      label: "My part",
+      value:
+        "Hindi narration, three art styles, safe publishing, scheduling, scoring, long videos and about 50 automated tests",
+    },
+    {
+      label: "Team",
+      value: "I took over an early version from a collaborator in December 2026",
+    },
+    {
+      label: "Built with",
+      value:
+        "Node.js, Claude Code in headless mode, Playwright MCP, YouTube Data and Analytics APIs, Remotion, Gemini text-to-speech, Telegram",
+    },
+    {
+      label: "Status",
+      value: "More than 100 public videos between 2 and 22 December 2026",
+    },
+  ]}
+/>
+
+<Part title="The problem">
+
+AI can write a script and turn it into a video. It can also get a fact wrong and sound sure about it, or draw a scene that looks broken.
+
+This Node.js program makes short videos in Hindi and publishes them on YouTube. They tell stories from the Mahabharat, the Ramayan, the Puranas and history. No person approves them one by one: there is an approval step on Telegram, but it is switched off right now.
+
+So the program has to catch its own mistakes. And when something fails halfway, it must not lose the video or publish it twice.
+
+</Part>
+
+<Figure caption="The 14 steps. The two in cardboard check the work of the others.">
+  <PipelineFlow />
+</Figure>
+
+<Part title="How it checks its own work">
+
+- **The facts.** The model has to search the web before it judges a claim. A serious problem sends the script back, up to three times. The last rewrite has to remove the claim.
+- **The pictures.** A second model session looks at frames from the video and fixes broken scenes before the final render.
+- **The answers.** The AI runs in Claude Code without anyone at the keyboard. Its answers have to fit a JSON schema, so the next step always knows what it will get.
+
+The version I took over already had these 14 steps. I built my part with AI coding tools. I direct them, check what they write and own the result.
+
+</Part>
+
+<Part title="The decision: look before uploading again">
+
+In its first week, the pipeline uploaded the same video twice.
+
+An upload can be cut off halfway. Then the program doesn’t know if the video reached YouTube or not. There are three ways to handle that.
+
+**Upload it again.** This is simple. But if the first upload did get through, the same video is public twice.
+
+**Stop and ask me.** This is safe. But the pipeline is meant to run without me, and the video would miss its slot.
+
+**Look first.** Before it tries again, the program looks for the interrupted upload on the channel.
+
+I chose to look first. That only works if the program knows what it was doing, so I gave it three rules:
+
+1. Each run holds a lock, so two runs can’t publish at the same time.
+2. It records that an upload has started.
+3. It saves the video’s ID as soon as the upload finishes.
+
+<Table
+  caption="After a crash, its notes tell it what to do."
+  head={["The notes say", "The program"]}
+  rows={[
+    ["No upload was started", "uploads the video"],
+    ["An upload was started, but there is no ID", "looks on the channel first"],
+    ["There is an ID", "moves on to the next step"],
+  ]}
+/>
+
+### What it cost
+
+- Only one run can work at a time.
+- There is more to get right: a lock, a record of each upload and a check on the channel.
+
+</Part>
+
+<Part title="What was hard: any step can fail">
+
+One video depends on many services, and I don’t control them. So the program expects them to fail.
+
+- **A voice model fails.** It tries the next Gemini voice model, and finally one that runs on my own computer.
+- **An AI call hangs.** It gets stopped, so it can’t block the run forever.
+- **A run is interrupted.** It picks up where it left off, so finished steps don’t run again.
+
+</Part>
+
+<Part title="The result">
+
+The pipeline put out more than 100 public videos between 2 and 22 December 2026. You can watch them on [its YouTube channel](https://www.youtube.com/@karanarjunstories).
+
+It also learns from what it posts. Each video is scored 3, 7 and 28 days after posting, against recent videos of the same age. Patterns that repeat for two weeks become rules for later videos. One video in five breaks a rule on purpose, to test whether it still holds.
+
+</Part>
+
+<Part title="What I would change at ten times the load">
+
+That would be about 50 videos a day. YouTube’s default limit is 100 uploads a day, so uploading wouldn’t be the problem. The lock would, because only one run can work at a time.
+
+I would lock each video instead of the whole run. Then several videos can be made at once, and each one still goes out only once.
+
+I would also consider switching the approval step on for a few videos every day. At that speed, a mistake that gets past both checks could repeat many times before I notice it.
+
+</Part>
+
+</CaseStudy>
