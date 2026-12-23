@@ -1,12 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import type { caseStudies } from "@/lib/case-studies";
 import { Label } from "./label";
 
 type Props = {
-  title: string;
-  /** Leave out until the case study has its own page. */
-  href?: string;
-  kind: "Client work" | "Side project";
+  study: (typeof caseStudies)[number];
   part: string;
   builtWith: string;
   children: ReactNode;
@@ -14,7 +12,8 @@ type Props = {
 };
 
 /** One full-width row on the home page. */
-export function System({ title, href, kind, part, builtWith, children, extra }: Props) {
+export function System({ study, part, builtWith, children, extra }: Props) {
+  const { title, href, kind } = study;
   return (
     <article className="border-t-2 border-ink py-8 sm:py-12">
       <div className="grid gap-x-12 gap-y-5 lg:grid-cols-2">
@@ -24,13 +23,11 @@ export function System({ title, href, kind, part, builtWith, children, extra }: 
         </div>
         <div>
           <p className="measure">{children}</p>
-          {href ? (
-            <p className="mt-3">
-              <Link href={href} className="inline-flex min-h-11 items-center font-semibold">
-                Read how it works<span className="sr-only">: {title}</span>
-              </Link>
-            </p>
-          ) : null}
+          <p className="mt-3">
+            <Link href={href} className="inline-flex min-h-11 items-center font-semibold">
+              Read how it works<span className="sr-only">: {title}</span>
+            </Link>
+          </p>
           <div className="mt-6">
             <Label
               fields={[

@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Facts } from "@/components/facts";
 import { Education, Jobs } from "@/components/history";
+import { Label } from "@/components/label";
 import { OrderDemo } from "@/components/order-demo";
 import { ParcelRow } from "@/components/parcel-row";
 import { Pipeline } from "@/components/pipeline";
 import { System } from "@/components/system";
+import { caseStudies } from "@/lib/case-studies";
 import { baseUrl, site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -41,6 +43,8 @@ export default function Home() {
       <Opening />
       <Demo />
       <Systems />
+      <SmallerWork />
+      <WorkingWithAI />
       <About />
     </>
   );
@@ -96,14 +100,13 @@ function Demo() {
 }
 
 function Systems() {
+  const [orderSystem, aiPipeline, shopifyPlatform] = caseStudies;
   return (
     <section id="work" className="wrap pt-16 sm:pt-24">
       <h2 className="display text-h2">Three systems I&rsquo;ve worked on</h2>
       <div className="mt-8 sm:mt-12">
         <System
-          title="An order system designed so no order is lost"
-          href="/work/order-system"
-          kind="Client work"
+          study={orderSystem}
           part="Architecture, database schema, API, backend and a basic React frontend, in a team of 5 developers"
           builtWith="Express.js, PostgreSQL, RabbitMQ, React"
         >
@@ -113,8 +116,7 @@ function Systems() {
           as failed, so a person can retry it.
         </System>
         <System
-          title="An AI pipeline that researches, writes, checks and publishes video"
-          kind="Side project"
+          study={aiPipeline}
           part="I took over an early version from a collaborator and extended it with AI coding tools: Hindi narration, three art styles, safe publishing, scheduling, scoring, long videos and about 50 automated tests"
           builtWith="Node.js, Claude Code in headless mode, Playwright MCP, YouTube APIs, Remotion, Gemini text-to-speech"
           extra={<Pipeline />}
@@ -125,16 +127,94 @@ function Systems() {
           fixes broken scenes before the final render.
         </System>
         <System
-          title="A Shopify platform I built on my own"
-          kind="Client work"
+          study={shopifyPlatform}
           part="The only developer: research, architecture, backend, React frontend, Docker setup, unit tests and client demos"
           builtWith="Node.js, Express.js, TypeScript, PostgreSQL, React, Shopify GraphQL API, RabbitMQ, Docker"
         >
           My client wanted other sellers to register and sell their products on the client&rsquo;s
-          store. I built the platform to work with products and orders through Shopify&rsquo;s
-          GraphQL API, react to webhooks and pass events through RabbitMQ. Development and testing
-          were finished, but then the client dropped the idea, so it never went live.
+          store. One order can then hold products from several sellers, so the platform splits it
+          and shows each seller only their own part. It was finished and tested, but the client
+          dropped the idea, so it never went live.
         </System>
+      </div>
+    </section>
+  );
+}
+
+function SmallerWork() {
+  return (
+    <section className="wrap pt-16 sm:pt-24">
+      <h2 className="display text-h2">Smaller work</h2>
+      <div className="mt-8 sm:mt-12">
+        <Facts
+          facts={[
+            {
+              label: "Angular 10 to 20",
+              note: "Client work",
+              value:
+                "I moved a legacy app across ten major versions and made the client\u2019s frontend changes.",
+            },
+            {
+              label: "Social media marketing module",
+              note: "Client work",
+              value:
+                "Users connect their Facebook and Instagram accounts, generate content, and publish or schedule it. I built the connection, the uploads and the analytics view.",
+            },
+            {
+              label: "Microservices platform",
+              note: "Client work",
+              value: "Admin panel features, APIs and bug fixes, in a team of eight.",
+            },
+            {
+              label: "Stock scanner",
+              note: "My own",
+              value:
+                "A Python job that scans about 2,600 Indian stocks after the market closes and emails a report. GitHub\u2019s schedule started it 7 to 13 hours late, so now an outside timer starts it.",
+            },
+            {
+              label: "Indian Day Trader skill",
+              note: "My own, open source",
+              value: (
+                <>
+                  12 Claude skills for practising day trading with paper money. It is my India
+                  version of Jake Schincariol&rsquo;s MIT-licensed pack.{" "}
+                  <a href="https://github.com/JayVekariya013/indian-day-trader-skill">
+                    See it on GitHub
+                  </a>
+                </>
+              ),
+            },
+          ]}
+        />
+      </div>
+    </section>
+  );
+}
+
+function WorkingWithAI() {
+  return (
+    <section className="wrap pt-16 sm:pt-24">
+      <h2 className="display text-h2">How I work with AI</h2>
+      <div className="mt-8 sm:mt-12">
+        <Label
+          fields={[
+            { label: "Research", value: "Gemini" },
+            { label: "System design", value: "ChatGPT and Claude" },
+            { label: "Implementation", value: "Cursor and Antigravity" },
+            { label: "Review", value: "Me", marked: true },
+          ]}
+        />
+      </div>
+      <div className="mt-6 grid gap-x-12 gap-y-4 sm:mt-8 lg:grid-cols-2">
+        <p className="measure">
+          I direct the tools and I check what comes back: the code, the documents and the written
+          answers. The result is mine, whoever typed it. This site was made that way too: Claude
+          wrote the code from my brief, and I approved each part before it went live.
+        </p>
+        <p className="measure">
+          Checking matters. In its first week, my AI pipeline uploaded the same video twice. Now it{" "}
+          <Link href="/work/ai-pipeline">looks on the channel before it tries again</Link>.
+        </p>
       </div>
     </section>
   );
