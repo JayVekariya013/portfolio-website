@@ -178,7 +178,10 @@ function SmallerWork() {
                 <>
                   12 Claude skills for practising day trading with paper money. It is my India
                   version of Jake Schincariol&rsquo;s MIT-licensed pack.{" "}
-                  <a href="https://github.com/JayVekariya013/indian-day-trader-skill">
+                  <a
+                    href="https://github.com/JayVekariya013/indian-day-trader-skill"
+                    className="whitespace-nowrap"
+                  >
                     See it on GitHub
                   </a>
                 </>
