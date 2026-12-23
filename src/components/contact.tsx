@@ -18,7 +18,7 @@ export function Contact() {
           <p className="mt-8 sm:mt-10">
             <a
               href={`mailto:${site.email}`}
-              className="display inline-block text-[clamp(1.25rem,5.55vw,4.25rem)] text-white decoration-blue"
+              className="display inline-block text-[clamp(1rem,5.55vw,4.25rem)] text-white decoration-blue"
             >
               {site.email}
             </a>
