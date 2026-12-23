@@ -76,19 +76,6 @@ export default function Resume() {
           <Tools>Express.js, PostgreSQL, RabbitMQ, JWT login, React</Tools>
         </Entry>
 
-        <Entry title="Shopify platform for the same client">
-          <li>
-            The only developer: research, architecture, backend, React frontend, Docker setup and
-            unit tests.
-          </li>
-          <li>Sellers can now register with the client and sell on the client&rsquo;s store.</li>
-          <li>Ran the demos for the client and handled feedback and issues.</li>
-          <Tools>
-            Node.js, Express.js, TypeScript, PostgreSQL, React, Shopify GraphQL API, RabbitMQ,
-            Docker
-          </Tools>
-        </Entry>
-
         <Entry title="Other client work">
           <li>
             Moved a legacy app from Angular 10 to Angular 20 and made the client&rsquo;s frontend
