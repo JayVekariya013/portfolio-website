@@ -83,10 +83,12 @@ I say “designed so no order is lost” and not “no order was ever lost”. I
 
 <Part title="What I would change at ten times the load">
 
-1. **Add workers.** Receiving and creating are already separate, so more workers can share the queue. Two of them must never handle the same order at once, or one update could overwrite the other.
-2. **Give each channel its own queue.** Then a burst or a bug in one channel can’t hold up the others.
-3. **Look at PostgreSQL next.** I would write orders in batches and split the stored messages by date, which also makes old ones easy to delete.
-4. **Watch the age of the oldest order in the queue.** A long queue is fine while it moves. An old order means something is stuck.
+I would add workers first. Receiving and creating are already separate, so more workers can share the queue. Two of them must never handle the same order at once, or one update could overwrite the other.
+
+I would also consider two more things:
+
+- **Giving each channel its own queue.** Then a burst or a bug in one channel can’t hold up the others.
+- **Watching the age of the oldest order.** A long queue is fine while it moves. An old order means something is stuck.
 
 </Part>
 
