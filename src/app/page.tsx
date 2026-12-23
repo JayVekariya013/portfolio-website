@@ -107,7 +107,7 @@ function Demo() {
 function Systems() {
   return (
     <section id="work" className="wrap pt-16 sm:pt-24">
-      <h2 className="display text-h2">Two systems I&rsquo;ve worked on</h2>
+      <h2 className="display text-h2">Three systems I&rsquo;ve worked on</h2>
       <div className="mt-8 sm:mt-12">
         <System
           title="An order system designed so no order is lost"
@@ -132,6 +132,17 @@ function Systems() {
           public ones between 2 and 22 December 2026. The model has to search the web before it
           judges a claim in a script. A second model session looks at frames from the video and
           fixes broken scenes before the final render.
+        </System>
+        <System
+          title="A Shopify platform I built on my own"
+          kind="Client work"
+          part="The only developer: research, architecture, backend, React frontend, Docker setup, unit tests and client demos"
+          builtWith="Node.js, Express.js, TypeScript, PostgreSQL, React, Shopify GraphQL API, RabbitMQ, Docker"
+        >
+          My client wanted other sellers to register and sell their products on the client&rsquo;s
+          store. I built the platform to work with products and orders through Shopify&rsquo;s
+          GraphQL API, react to webhooks and pass events through RabbitMQ. Development and testing
+          were finished, but then the client dropped the idea, so it never went live.
         </System>
       </div>
     </section>

@@ -124,6 +124,13 @@ test("the sitemap lists every page", async ({ request }) => {
   expect(listed).toEqual([...pages]);
 });
 
+test("the resume prints on one page", async ({ page }) => {
+  await page.goto("/resume", { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  const pdf = await page.pdf({ preferCSSPageSize: true });
+  expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+});
+
 test("the demo's heading shows on the first screen of a small laptop", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 620 });
   await page.goto("/");

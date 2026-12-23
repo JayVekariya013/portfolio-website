@@ -61,7 +61,7 @@ export default function Resume() {
         <Entry title="Order management system for an e-commerce client">
           <li>
             Designed the architecture, the database schema and the API. Built the backend and a
-            basic React frontend, in a team of five.
+            basic React frontend.
           </li>
           <li>
             Each order is stored exactly as it arrived, queued in RabbitMQ and created afterwards.
@@ -73,7 +73,23 @@ export default function Resume() {
             themselves. Connected the warehouse system and the courier partners.
           </li>
           <li>Designed audit logs, activity tracking and live notifications with Socket.io.</li>
-          <Tools>Express.js, PostgreSQL, RabbitMQ, JWT login, React</Tools>
+          <Tools>Express.js, PostgreSQL, RabbitMQ, JWT login and React, in a team of five</Tools>
+        </Entry>
+
+        <Entry title="Shopify platform for the same client">
+          <li>
+            The only developer: research, architecture, backend, React frontend, Docker setup and
+            unit tests.
+          </li>
+          <li>
+            Built so that other sellers could register and sell on the client&rsquo;s store.
+            Finished and tested, but the client dropped the idea, so it never went live.
+          </li>
+          <li>Ran the demos for the client and handled feedback and issues.</li>
+          <Tools>
+            Node.js, Express.js, TypeScript, PostgreSQL, React, Shopify GraphQL API, RabbitMQ,
+            Docker
+          </Tools>
         </Entry>
 
         <Entry title="Other client work">
@@ -94,8 +110,8 @@ export default function Resume() {
       <Section title="My own projects" columns>
         <Entry title="AI content pipeline">
           <li>
-            Makes short videos and publishes them on YouTube: more than 100 public videos between 2
-            and 22 December 2026.
+            Makes short videos and publishes them on YouTube: more than 100 public ones between 2 and
+            22 December 2026.
           </li>
           <li>
             I took over an early version from a collaborator and extended it with AI coding tools:
@@ -156,7 +172,7 @@ type SectionProps = {
 
 function Section({ title, intro, columns, children }: SectionProps) {
   return (
-    <section className="mt-10 grid gap-x-12 gap-y-3 border-t-2 border-ink pt-6 sm:grid-cols-[11rem_1fr] lg:grid-cols-[1fr_2fr] lg:grid-rows-[auto_1fr] print:mt-3 print:grid-cols-[9.5rem_1fr] print:gap-x-5 print:pt-3">
+    <section className="mt-10 grid gap-x-12 gap-y-3 border-t-2 border-ink pt-6 sm:grid-cols-[11rem_1fr] lg:grid-cols-[1fr_2fr] lg:grid-rows-[auto_1fr] print:mt-2 print:grid-cols-[9.5rem_1fr] print:gap-x-5 print:pt-2.5">
       <h2 className="display text-[1.375rem] print:text-[1.1875rem]">{title}</h2>
       {intro ? <div className="lg:col-start-1 lg:mt-1">{intro}</div> : null}
       <div
@@ -170,7 +186,7 @@ function Section({ title, intro, columns, children }: SectionProps) {
 
 function Entry({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mt-7 break-inside-avoid first:mt-0 print:mt-3">
+    <div className="mt-7 break-inside-avoid first:mt-0 print:mt-2">
       <h3 className="font-semibold text-balance">{title}</h3>
       <ul className="measure mt-1 list-disc space-y-1 pl-5 print:space-y-0">{children}</ul>
     </div>
