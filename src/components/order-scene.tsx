@@ -8,8 +8,8 @@ type OrderSceneProps = {
   title: string;
   /** What the scene shows, for people who can't see it. */
   description: string;
-  /** The moving parcels are drawn here. */
-  canvas: RefObject<HTMLCanvasElement | null>;
+  /** The box around the scene. The moving parcels are drawn on the canvas in it. */
+  box: RefObject<HTMLDivElement | null>;
   /** Shows how this run ends, without a canvas. */
   still?: Step[];
   /** The workers have crashed, so their gates are closed. */
@@ -21,14 +21,14 @@ type OrderSceneProps = {
 export const wideFrom = 448;
 
 /** One side of the order demo: a title, the scene and its counters. */
-export function OrderScene({ title, description, canvas, still, closed, counters }: OrderSceneProps) {
+export function OrderScene({ title, description, box, still, closed, counters }: OrderSceneProps) {
   return (
     <figure className="lg:row-span-3 lg:grid lg:grid-rows-subgrid">
       <figcaption className="display self-end text-[1.1875rem] sm:text-[1.3125rem]">{title}</figcaption>
-      <div role="img" aria-label={description} className="@container relative mt-4">
+      <div ref={box} role="img" aria-label={description} className="@container relative mt-4">
         <Backdrop stage={narrowStage} still={still} closed={closed} className="@min-[448px]:hidden" />
         <Backdrop stage={wideStage} still={still} closed={closed} className="@max-[448px]:hidden" />
-        <canvas ref={canvas} className="absolute inset-0 size-full" />
+        <canvas className="absolute top-0 left-0 w-full" />
       </div>
       <dl className="grid grid-cols-[1fr_1.15fr_1fr] border-t-4 border-ink sm:grid-cols-3">
         {counters.map(({ label, value, parcel }) => (

@@ -18,7 +18,10 @@ export default defineConfig({
   },
   projects: [
     { name: "laptop", use: { viewport: { width: 1440, height: 900 } } },
-    { name: "phone", use: { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true } },
+    {
+      name: "phone",
+      use: { viewport: { width: 360, height: 740 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true },
+    },
     // The demo in Safari's engine. Only on GitHub, so that running the tests yourself takes one browser.
     ...(process.env.CI ? [{ name: "iphone", testMatch: "demo.spec.ts", use: devices["iPhone 15"] }] : []),
   ],

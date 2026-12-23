@@ -96,20 +96,25 @@ test("the picture shows as many parcels as the counters say, all in full view", 
   }
 });
 
-test("turning the phone in the middle of a run draws the parcels again", async ({ page }) => {
+test("the picture stays whole and sharp when the window changes, also during a run", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   const { send, direct, queued, line } = await open(page);
   await send.click();
   await page.clock.runFor(1500);
-  await page.setViewportSize({ width: 740, height: 360 });
+  await page.setViewportSize({ width: 740, height: 360 }); // Like turning a phone.
   await page.clock.runFor(wholeRun);
   await expect(line).toHaveText(calm);
 
-  const left = await pixels(direct);
-  const right = await pixels(queued);
-  expect(left.sharp).toBe(true);
-  expect(left.painted).toBe(right.painted);
-  expect(left.painted % 200).toBe(0);
+  for (const width of [740, 393, 1100, 1366]) {
+    await page.setViewportSize({ width, height: 740 });
+    await expect(async () => {
+      const left = await pixels(direct);
+      const right = await pixels(queued);
+      expect([left.sharp, right.sharp]).toEqual([true, true]);
+      expect(left.painted).toBe(right.painted);
+      expect(left.painted % 200).toBe(0);
+    }, `at ${width} px`).toPass({ timeout: 3000 });
+  }
 });
 
 test("nothing around the demo moves while it runs", async ({ page }) => {
@@ -169,7 +174,7 @@ test("without JavaScript, the demo shows how it ends and hides its buttons", asy
   await context.close();
 });
 
-/** How much of a scene the parcels cover, how much of that is white, and if it is as sharp as the screen. */
+/** How much of a scene the parcels cover, how much of that is white, and if every pixel is one on the screen. */
 function pixels(scene: Locator): Promise<{ painted: number; white: number; sharp: boolean }> {
   return scene.locator("canvas").evaluate((element) => {
     const canvas = element as HTMLCanvasElement;
@@ -181,7 +186,9 @@ function pixels(scene: Locator): Promise<{ painted: number; white: number; sharp
       painted++;
       if (data[i] + data[i + 1] + data[i + 2] === 3 * 255) white++;
     }
-    const sharp = canvas.width === Math.round(canvas.clientWidth * devicePixelRatio);
+    const { width, height } = canvas.getBoundingClientRect();
+    const near = (a: number, b: number) => Math.abs(a - b) < 0.6;
+    const sharp = near(canvas.width, width * devicePixelRatio) && near(canvas.height, height * devicePixelRatio);
     return { painted, white, sharp };
   });
 }

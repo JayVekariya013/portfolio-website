@@ -44,8 +44,8 @@ const ending: View = {
 export function OrderDemo() {
   const [run, setRun] = useState<{ crash: boolean; pressed: boolean } | null>(null);
   const [view, setView] = useState(ending);
-  const direct = useRef<HTMLCanvasElement>(null);
-  const queued = useRef<HTMLCanvasElement>(null);
+  const direct = useRef<HTMLDivElement>(null);
+  const queued = useRef<HTMLDivElement>(null);
 
   // Play once when the first scene scrolls into view.
   useEffect(() => {
@@ -134,7 +134,7 @@ export function OrderDemo() {
         <OrderScene
           title="The sender waits for each order to be created"
           description="Orders wait on hold for one of 8 workers. After 5 seconds the sender gives up, and the parcel turns black and drops below the floor."
-          canvas={direct}
+          box={direct}
           still={still ? calm.direct : undefined}
           closed={view.down}
           counters={[
@@ -146,7 +146,7 @@ export function OrderDemo() {
         <OrderScene
           title="Each order is saved first, then queued"
           description="Every order is saved at once, then waits in the queue until one of 8 workers is free."
-          canvas={queued}
+          box={queued}
           still={still ? calm.queued : undefined}
           closed={view.down}
           counters={[
@@ -173,12 +173,13 @@ export function OrderDemo() {
 
 const prefersReducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Makes the canvas as sharp as the screen, and picks the stage that the page shows. */
-function setScene(canvas: HTMLCanvasElement, steps: Step[], patience?: number): Scene {
-  const { clientWidth, clientHeight } = canvas;
-  canvas.width = Math.round(clientWidth * devicePixelRatio);
-  canvas.height = Math.round(clientHeight * devicePixelRatio);
-  return new Scene(canvas, clientWidth < wideFrom ? narrowStage : wideStage, steps, patience);
+/** Makes the canvas fit its box and as sharp as the screen, with the stage that the page shows there. */
+function setScene(box: HTMLDivElement, steps: Step[], patience?: number): Scene {
+  const stage = box.clientWidth < wideFrom ? narrowStage : wideStage;
+  const canvas = box.querySelector("canvas")!;
+  canvas.width = Math.round(box.clientWidth * devicePixelRatio);
+  canvas.height = Math.round((canvas.width * stage.ground) / stage.width);
+  return new Scene(canvas, stage, steps, patience);
 }
 
 /** What is happening right now, in plain words. */
