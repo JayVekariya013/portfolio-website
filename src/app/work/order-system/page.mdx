@@ -51,7 +51,11 @@ I had two ways to do it.
 
 I chose the second way. Storing one message is quick, and little can go wrong. Creating an order takes many steps, and any of them can fail. Once the raw order is stored, a failure can delay it but can’t erase it. The [demo on my home page](/#demo) shows the difference.
 
-When creating an order fails, the system tries three more times by itself. After that it marks the order as failed, and a person can retry it from the dashboard. The same order can also arrive twice. The system recognises it by the ID that the channel gave it.
+### When something fails
+
+- **The server stops before an order reaches the queue.** A scheduled job finds saved orders that were never queued, and queues them.
+- **Creating an order fails.** The system tries three more times by itself. After that it marks the order as failed, and a person can retry it from the dashboard.
+- **The same order arrives twice.** The system recognises it by the ID that the channel gave it.
 
 ### What it cost
 
