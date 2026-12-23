@@ -113,7 +113,7 @@ function Systems() {
           title="An order system designed so no order is lost"
           href="/work/order-system"
           kind="Client work"
-          part="Architecture, database schema, API, backend and a basic React frontend"
+          part="Architecture, database schema, API, backend and a basic React frontend, in a team of 5 developers"
           builtWith="Express.js, PostgreSQL, RabbitMQ, React"
         >
           An e-commerce client needed one place to receive, manage and track orders from several

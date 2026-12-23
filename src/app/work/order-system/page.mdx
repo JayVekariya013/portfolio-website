@@ -21,6 +21,7 @@ Case study, client work
       label: "My part",
       value: "Architecture, database schema, API, backend and a basic React frontend",
     },
+    { label: "Team", value: "5 developers" },
     { label: "Built with", value: "Express.js, PostgreSQL, RabbitMQ, JWT login, React" },
     { label: "Status", value: "The first phase is done" },
   ]}
@@ -30,13 +31,13 @@ Case study, client work
 
 An e-commerce client needed one place to receive, manage and track orders. The orders come from several channels, and each new one arrives as a webhook: a short message that one system sends another when something happens.
 
-A sender doesn’t wait long for an answer. Shopify, for example, gives up after 5 seconds. If the receiving system is slow or down at that moment, the order can be missed. For the person who paid, that means a parcel that never comes.
+A sender doesn’t wait long for an answer. Shopify, for example, gives up after 5 seconds. If the receiving system is slow or down at that moment, the order can be missed.
 
 So there were two rules. No order may be missed. And a burst of orders must not block or break the system.
 
 </Part>
 
-<Figure caption="The sender’s part ends once the order is stored and queued. Everything after that can take its time.">
+<Figure caption="The sender gets its answer once the raw order is stored. Everything after that can take its time.">
   <OrderFlow />
 </Figure>
 
@@ -46,11 +47,11 @@ I had two ways to do it.
 
 **Create the order while the sender waits.** This is simpler. There is less code, and the order shows up straight away. But in a burst every sender has to wait, and one slow step can make a sender give up.
 
-**Save the order first and create it afterwards.** The system stores the raw order exactly as it arrived, puts it on a RabbitMQ queue and answers. A worker creates the real order a moment later.
+**Save the order first and create it afterwards.** The system stores the raw order exactly as it arrived and answers the sender. The order then goes through a RabbitMQ queue, and a worker creates the real order a moment later.
 
 I chose the second way. Storing one message is quick, and little can go wrong. Creating an order takes many steps, and any of them can fail. Once the raw order is stored, a failure can delay it but can’t erase it. The [demo on my home page](/#demo) shows the difference.
 
-When creating an order fails, the system tries three more times by itself. After that it marks the order as failed, and a person can retry it from the dashboard. The same webhook can also arrive twice, so the system checks for duplicate orders.
+When creating an order fails, the system tries three more times by itself. After that it marks the order as failed, and a person can retry it from the dashboard. The same order can also arrive twice. The system recognises it by the ID that the channel gave it.
 
 ### What it cost
 
@@ -62,7 +63,7 @@ When creating an order fails, the system tries three more times by itself. After
 
 <Part title="What was hard: every channel has its own words">
 
-The queue wasn’t the hard part. The channels were. Each one has its own names for the same fields and its own list of statuses. I had to map them all to one kind of order, so the rest of the system only has to know one.
+The queue wasn’t the hard part. The channels were. Each one has its own names for the same fields and its own list of statuses, and all of them have to end up as one kind of order. So the system lets its users set the field mapping for each channel themselves.
 
 <SampleMapping />
 

@@ -5,6 +5,7 @@ export type Field = { label: string; value: ReactNode };
 const columns: Record<number, string> = {
   2: "sm:grid-cols-2",
   3: "md:grid-cols-3",
+  4: "sm:grid-cols-2 xl:grid-cols-4",
 };
 
 /** Facts laid out like a shipping label: a box with one field in each cell. */

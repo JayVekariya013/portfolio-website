@@ -61,15 +61,16 @@ export default function Resume() {
         <Entry title="Order management system for an e-commerce client">
           <li>
             Designed the architecture, the database schema and the API. Built the backend and a
-            basic React frontend.
+            basic React frontend, in a team of five.
           </li>
           <li>
             Each order is stored exactly as it arrived, queued in RabbitMQ and created afterwards.
-            The system checks for duplicates and retries a failed order three times.
+            The system recognises duplicates by the channel&rsquo;s order ID and retries a failed
+            order three times.
           </li>
           <li>
-            Mapped the fields and statuses of several channels to one kind of order. Connected the
-            warehouse system and the courier partners.
+            Orders come from several channels, and users set the field mapping for each one
+            themselves. Connected the warehouse system and the courier partners.
           </li>
           <li>Designed audit logs, activity tracking and live notifications with Socket.io.</li>
           <Tools>Express.js, PostgreSQL, RabbitMQ, JWT login, React</Tools>
@@ -94,8 +95,8 @@ export default function Resume() {
             changes.
           </li>
           <li>
-            Social media marketing module: users connect Facebook and Instagram accounts, generate
-            content, and publish or schedule it.
+            Social media marketing module: built the OAuth connection to users&rsquo; Facebook and
+            Instagram accounts, uploads to them from the platform, and a view of their analytics.
           </li>
           <li>
             Microservices platform: admin panel features, APIs and bug fixes in a team of eight.
