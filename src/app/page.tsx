@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Facts } from "@/components/facts";
 import { Education, Jobs } from "@/components/history";
-import { OrderScenes } from "@/components/order-scenes";
+import { OrderDemo } from "@/components/order-demo";
 import { ParcelRow } from "@/components/parcel-row";
 import { Pipeline } from "@/components/pipeline";
 import { System } from "@/components/system";
@@ -84,21 +84,12 @@ function Demo() {
         <h2 id="demo" className="display text-h2">
           200 orders arrive in two seconds. Do any get lost?
         </h2>
-        <p className="measure mt-3">Both sides get the same orders and have the same 8 workers.</p>
-        <div className="mt-8 sm:mt-10">
-          <OrderScenes />
-        </div>
-        <div className="mt-10 grid gap-x-12 gap-y-4 lg:grid-cols-2">
-          <p className="display text-[1.25rem] leading-snug sm:text-[1.5rem]">
-            Without a queue, 104 orders were created and 96 timed out. With one, all 200 were
-            created.
-          </p>
-          <p className="measure text-[0.9375rem]">
-            This is how a simplified simulation with made-up orders ends. A sender gives up after 5
-            seconds, the limit Shopify sets for webhooks. Shopify would retry a failed one, but then
-            you depend on its retries.
-          </p>
-        </div>
+        <OrderDemo />
+        <p className="measure mt-4 text-[0.9375rem]">
+          A simplified simulation with made-up orders, running in your browser at double speed. A
+          sender gives up after 5 seconds, the limit Shopify sets for webhooks. Shopify would retry
+          a failed one, but then you depend on its retries.
+        </p>
       </div>
     </section>
   );

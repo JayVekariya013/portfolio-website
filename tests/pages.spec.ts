@@ -60,15 +60,15 @@ for (const path of pages) {
     test("says the same with JavaScript off", async ({ page, browser, baseURL, viewport }) => {
       // Wait for the scripts to run, or this would compare two unscripted pages.
       await page.goto(path, { waitUntil: "networkidle" });
-      const withScripts = await page.locator("main").innerText();
+      const withScripts = await words(page);
 
       const plain = await browser.newContext({ baseURL, viewport, javaScriptEnabled: false });
       const plainPage = await plain.newPage();
       await plainPage.goto(path);
-      const withoutScripts = await plainPage.locator("main").innerText();
+      const withoutScripts = await words(plainPage);
       await plain.close();
 
-      // The print button is the only thing that needs JavaScript.
+      // Apart from the demo, only the print button needs JavaScript.
       expect(withoutScripts).toBe(withScripts.replace(/\s*Print or save as PDF/, ""));
     });
   });
@@ -136,6 +136,13 @@ test("the demo's heading shows on the first screen of a small laptop", async ({ 
   await page.goto("/");
   await expect(page.locator("#demo")).toBeInViewport({ ratio: 1 });
 });
+
+/** All the words on a page, without the order demo. */
+async function words(page: Page): Promise<string> {
+  const demo = page.locator("section", { has: page.locator("#demo") });
+  if (await demo.count()) await demo.evaluate((section) => section.remove());
+  return page.locator("main").innerText();
+}
 
 async function content(page: Page, name: string): Promise<string> {
   const tag = page.locator(`meta[property="${name}"], meta[name="${name}"]`);

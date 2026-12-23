@@ -83,10 +83,14 @@
     outline-color: var(--color-blue);
   }
 
-  /* Hide what cannot work when scripts are off. */
+  .on-blue :focus-visible {
+    outline-color: var(--color-ink);
+  }
+
+  /* Hide what cannot work when scripts are off. It has to win from classes like "flex". */
   @media (scripting: none) {
     .needs-js {
-      display: none;
+      display: none !important;
     }
   }
 }
