@@ -1,7 +1,10 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { caseStudies } from "../src/lib/case-studies";
 import { pages, site } from "../src/lib/site";
+import { isAccessible, neverScrollsSideways } from "./checks";
+
+/** Everything the Tab key stops at. In a group of radio buttons, that is only the ticked one. */
+const stops = "a[href], button, textarea, input:not([type=radio]), input:checked";
 
 for (const path of pages) {
   test.describe(path, () => {
@@ -21,35 +24,30 @@ for (const path of pages) {
 
     test("never scrolls sideways", async ({ page }) => {
       await page.goto(path);
-      const { content, window } = await page.evaluate(() => ({
-        content: document.documentElement.scrollWidth,
-        window: document.documentElement.clientWidth,
-      }));
-      expect(content).toBeLessThanOrEqual(window);
+      await neverScrollsSideways(page);
     });
 
     test("has no accessibility problems a tool can find", async ({ page }) => {
       await page.goto(path);
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(violations.map(({ id, nodes }) => ({ id, where: nodes.map((n) => n.target) }))).toEqual([]);
+      await isAccessible(page);
     });
 
     test("can be used with a keyboard only", async ({ page }) => {
       await page.goto(path);
-      const targets = await page.locator("a[href]:visible, button:visible").count();
+      const targets = await page.locator(stops).filter({ visible: true }).count();
       const reached = new Set<string>();
 
       for (let i = 0; i < targets; i++) {
         await page.keyboard.press("Tab");
-        const focused = await page.evaluate(() => {
+        const focused = await page.evaluate((stops) => {
           const element = document.activeElement as HTMLElement;
-          const all = [...document.querySelectorAll("a[href], button")];
+          const all = [...document.querySelectorAll(stops)];
           const { outlineStyle, outlineWidth } = getComputedStyle(element);
           return {
             id: String(all.indexOf(element)),
             outline: outlineStyle === "none" ? 0 : parseFloat(outlineWidth),
           };
-        });
+        }, stops);
         expect(focused.outline).toBeGreaterThanOrEqual(2);
         reached.add(focused.id);
       }
@@ -61,6 +59,8 @@ for (const path of pages) {
     test("says the same with JavaScript off", async ({ page, browser, baseURL, viewport }) => {
       // Wait for the scripts to run, or this would compare two unscripted pages.
       await page.goto(path, { waitUntil: "networkidle" });
+      // Buttons and fields that need JavaScript have this class. Without it, they have to hide themselves.
+      await page.locator(".needs-js").evaluateAll((all) => all.forEach((element) => element.remove()));
       const withScripts = await words(page);
 
       const plain = await browser.newContext({ baseURL, viewport, javaScriptEnabled: false });
@@ -69,8 +69,7 @@ for (const path of pages) {
       const withoutScripts = await words(plainPage);
       await plain.close();
 
-      // Apart from the demo, only the print button needs JavaScript.
-      expect(withoutScripts).toBe(withScripts.replace(/\s*Print or save as PDF/, ""));
+      expect(withoutScripts).toBe(withScripts);
     });
   });
 }

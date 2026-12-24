@@ -89,11 +89,18 @@ function Demo() {
           200 orders arrive in two seconds. Do any get lost?
         </h2>
         <OrderDemo />
-        <p className="measure mt-4 text-[0.9375rem]">
-          A simplified simulation with made-up orders, running in your browser at double speed. A
-          sender gives up after 5 seconds, the limit Shopify sets for webhooks. Shopify would retry
-          a failed one, but then you depend on its retries.
-        </p>
+        <div className="on-blue mt-4 grid gap-x-12 gap-y-5 lg:grid-cols-2">
+          <p className="measure text-[0.9375rem]">
+            A simplified simulation with made-up orders, running in your browser at double speed. A
+            sender gives up after 5 seconds, the limit Shopify sets for webhooks. Shopify would
+            retry a failed one, but then you depend on its retries.
+          </p>
+          <p>
+            <Link href="/hire" className="inline-flex min-h-11 items-center font-semibold text-ink">
+              Be order 201: hire me
+            </Link>
+          </p>
+        </div>
       </div>
     </section>
   );
@@ -143,7 +150,7 @@ function Systems() {
 
 function SmallerWork() {
   return (
-    <section className="wrap pt-16 sm:pt-24">
+    <section id="smaller-work" className="wrap pt-16 sm:pt-24">
       <h2 className="display text-h2">Smaller work</h2>
       <div className="mt-8 sm:mt-12">
         <Facts

@@ -2,6 +2,7 @@ import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import { Contact } from "@/components/contact";
+import { ExceptOn } from "@/components/except-on";
 import { SiteHeader } from "@/components/site-header";
 import { baseUrl, site } from "@/lib/site";
 import "./globals.css";
@@ -47,7 +48,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="content" tabIndex={-1} className="outline-none">
           {children}
         </main>
-        <Contact />
+        {/* The hire page has its own ending. */}
+        <ExceptOn path="/hire">
+          <Contact />
+        </ExceptOn>
         {/* The script it loads only exists on Vercel. */}
         {process.env.VERCEL ? <Analytics /> : null}
       </body>

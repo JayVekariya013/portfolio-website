@@ -28,4 +28,4 @@ function findBaseUrl(): string {
 export const baseUrl = findBaseUrl();
 
 /** Every page people can open, in the order the sitemap lists them. */
-export const pages = ["/", ...caseStudies.map(({ href }) => href), "/resume"];
+export const pages = ["/", ...caseStudies.map(({ href }) => href), "/resume", "/hire"];
