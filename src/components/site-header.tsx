@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { NavLink } from "./nav-link";
 
 const item = "flex min-h-11 items-center text-ink no-underline hover:underline";
 
@@ -14,7 +15,7 @@ export function SiteHeader() {
           {site.name}
         </Link>
         <ul className="flex gap-5 sm:gap-8">
-          <li>
+          <li className="hidden sm:block">
             <Link href="/#work" className={item}>
               Work
             </Link>
@@ -25,14 +26,14 @@ export function SiteHeader() {
             </Link>
           </li>
           <li>
-            <Link href="/resume" className={item}>
+            <NavLink href="/resume" className={item}>
               Resume
-            </Link>
+            </NavLink>
           </li>
-          <li className="hidden sm:block">
-            <a href={site.github} className={item}>
-              GitHub
-            </a>
+          <li>
+            <NavLink href="/hire" className={`${item} font-semibold`}>
+              Hire me
+            </NavLink>
           </li>
         </ul>
       </nav>

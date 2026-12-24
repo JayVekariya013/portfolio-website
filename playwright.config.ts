@@ -22,8 +22,10 @@ export default defineConfig({
       name: "phone",
       use: { viewport: { width: 360, height: 740 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true },
     },
-    // The demo in Safari's engine. Only on GitHub, so that running the tests yourself takes one browser.
-    ...(process.env.CI ? [{ name: "iphone", testMatch: "demo.spec.ts", use: devices["iPhone 15"] }] : []),
+    // The demo and the form in Safari's engine. Only on GitHub, so that running the tests yourself takes one browser.
+    ...(process.env.CI
+      ? [{ name: "iphone", testMatch: ["demo.spec.ts", "hire.spec.ts"], use: devices["iPhone 15"] }]
+      : []),
   ],
   webServer: {
     command: `npm run build && npm run start -- --port ${port}`,

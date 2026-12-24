@@ -39,6 +39,29 @@
   --text-h1: clamp(1.95rem, min(0.9rem + 3.45vw, 8.5vh), 4.5rem);
   --text-h2: clamp(1.75rem, 1.3rem + 1.65vw, 2.875rem);
   --text-h3: clamp(1.5rem, 1.3rem + 0.9vw, 2.125rem);
+
+  /* Sealing the parcel on the hire page: the flaps fold down, then the tape runs over it. */
+  --animate-fold: fold 0.25s ease-in both;
+  --animate-seal: seal 0.25s 0.25s both;
+  --animate-tape: tape 0.45s 0.25s ease-out both;
+
+  @keyframes fold {
+    to {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes seal {
+    from {
+      background-color: var(--color-card);
+    }
+  }
+
+  @keyframes tape {
+    from {
+      clip-path: inset(0 0 100%);
+    }
+  }
 }
 
 /* A laptop with a short screen. The opening gives up some space there, so that
@@ -125,6 +148,26 @@
 @utility measure {
   max-width: 28em;
   text-wrap: pretty;
+}
+
+/* A form field that looks like lines on paper. It grows with the text in it. */
+@utility ruled {
+  field-sizing: content;
+  @supports (field-sizing: content) {
+    resize: none;
+  }
+
+  line-height: 2.25rem;
+  background: repeating-linear-gradient(
+      transparent 0 calc(2.25rem - 2px),
+      currentColor 0 2.25rem
+    )
+    local;
+
+  /* A high contrast theme takes the background away. */
+  @media (forced-colors: active) {
+    border-bottom: 2px solid;
+  }
 }
 
 /* The resume is the page people print or save as a PDF. It fits on one sheet. */
